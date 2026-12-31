@@ -56,7 +56,6 @@ const els = {
   patterns: $("#patterns-content"),
   snowflake: $("#snowflake-content"),
   aboutSource: $("#about-source"),
-  footer: $("#footer-line"),
   dialog: $("#event-dialog"),
   dialogContent: $("#dialog-content"),
 };
@@ -166,7 +165,7 @@ function renderEmptyArchive() {
   els.ledger.innerHTML = `
     <div class="state-panel">
       <h3>No entries yet</h3>
-      <p>The snapshot loaded, but it holds no entries. Add entries to data/events.json and reload this page to see them here.</p>
+      <p>The snapshot holds no entries.</p>
     </div>`;
   els.resultCount.textContent = "0 entries in the archive.";
 }
@@ -216,13 +215,12 @@ function renderHero() {
     countUp(dd, Number(dd.dataset.count));
   }
   renderHeroRail();
-  const snapshot = state.meta.snapshotLabel ? `${state.meta.snapshotLabel}. ` : "";
-  els.sourceLine.textContent = `${snapshot}${state.source.label}`;
-  els.aboutSource.textContent =
-    `${state.meta.sourceNote} ${state.source.label} ` +
-    "The warehouse behind it was loaded and verified in Snowflake on 31 December 2026, and the Snowflake explorer on this page answers live from it, with this snapshot kept as a labelled fallback.";
-  els.footer.textContent =
-    `${state.meta.title} · ${state.meta.owner} · ${state.meta.snapshotLabel || "Glacier Ledger"}`;
+  els.sourceLine.textContent = state.meta.snapshotLabel || "";
+  const noteSentences = (state.meta.sourceNote || "").split(". ").filter(Boolean);
+  els.aboutSource.textContent = [noteSentences[0], noteSentences[noteSentences.length - 1]]
+    .filter(Boolean)
+    .map((x) => (x.endsWith(".") ? x : `${x}.`))
+    .join(" ");
 }
 
 /* The 78 days as one rail of ticks in the hero. Quiet days stay faint,
@@ -289,7 +287,7 @@ function renderLedger() {
     els.ledger.innerHTML = `
       <div class="state-panel">
         <h3>No entries match those filters</h3>
-        <p>Try a different month, result, or technology, or clear the search. Resetting shows all ${state.events.length} entries again.</p>
+        <p>Clear the search or reset to see all ${state.events.length} entries.</p>
         <button class="button button-primary" type="button" id="empty-reset">Reset filters</button>
       </div>`;
     $("#empty-reset").addEventListener("click", resetFilters);
@@ -389,7 +387,7 @@ function openEvent(id, { keepFocus = false } = {}) {
       ${event.technologies.length ? `<div class="row-tech">${event.technologies.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
       ${event.summary ? `<div class="dialog-section"><h3>What happened</h3><p>${escapeHtml(event.summary)}</p></div>` : ""}
       ${event.lesson ? `<div class="dialog-section dialog-lesson"><h3>The lesson it left</h3><p>${escapeHtml(event.lesson)}</p></div>` : ""}
-      ${event.evidenceUrl ? `<p class="dialog-evidence"><a href="${escapeHtml(event.evidenceUrl)}" target="_blank" rel="noopener noreferrer">Open the public evidence</a></p>` : `<p class="dialog-no-evidence">No public link for this entry. The lesson above is what I kept.</p>`}
+      ${event.evidenceUrl ? `<p class="dialog-evidence"><a href="${escapeHtml(event.evidenceUrl)}" target="_blank" rel="noopener noreferrer">Open the public evidence</a></p>` : `<p class="dialog-no-evidence">No public link for this entry.</p>`}
       <div class="dialog-nav">
         <button class="button button-quiet" type="button" id="dialog-prev" ${prev ? "" : "disabled"}>Open newer entry</button>
         <button class="button button-quiet" type="button" id="dialog-next" ${next ? "" : "disabled"}>Open older entry</button>
@@ -534,7 +532,6 @@ function timeRailFigure(pace) {
   return `
     <figure class="panel panel-wide time-rail reveal" data-picture aria-label="Time rail of the year. ${escapeHtml(summary)}">
       <h3>78 days on one rail</h3>
-      <p class="panel-note">Every entry, placed by date on its result lane. Select any point to open that entry.</p>
       <div class="rail-annotations" aria-hidden="true">
         <span class="rail-annotation rail-annotation-silence" style="left:${silenceLeft.toFixed(2)}%;width:${silenceWidth.toFixed(2)}%">
           <span class="rail-annotation-text">${pace.longestGap.days} days of silence</span>
@@ -550,7 +547,6 @@ function timeRailFigure(pace) {
         <span>${dateLabel(pace.busiestWindow.start)}</span>
         <span>${dateLabel(end)}</span>
       </div>
-      <figcaption class="rail-caption">${escapeHtml(summary)}</figcaption>
     </figure>`;
 }
 
@@ -559,7 +555,6 @@ function renderPatterns() {
   const months = fullYearMonths();
   const statuses = aggregateByStatus(state.events);
   const technologies = aggregateByTechnology(state.events);
-  const topTech = technologies[0];
   const winPct = summary.winRate === null ? null : Math.round(summary.winRate * 100);
 
   const pace = shippingPace(state.events);
@@ -569,22 +564,22 @@ function renderPatterns() {
       <div class="insight reveal">
         <p class="insight-label">Busiest month</p>
         <p class="insight-value">${summary.busiestMonth ? summary.busiestMonth.label : "None yet"}</p>
-        <p class="insight-note">${summary.busiestMonth ? `${summary.busiestMonth.total} of the ${summary.total} entries landed in that one month.` : "Add entries to see the busiest month."}</p>
+        <p class="insight-note">${summary.busiestMonth ? `${summary.busiestMonth.total} of ${summary.total} entries.` : "Add entries to see the busiest month."}</p>
       </div>
       <div class="insight coral reveal">
         <p class="insight-label">Decided results</p>
         <p class="insight-value">${winPct === null ? "Undecided" : `${winPct}% won`}</p>
-        <p class="insight-note">${summary.won} won, ${summary.lost} lost, out of ${summary.decided} decided. Entries still open do not count as losses.</p>
+        <p class="insight-note">${summary.won} won, ${summary.lost} lost. Open entries excluded.</p>
       </div>
       <div class="insight amber reveal">
         <p class="insight-label">Still unresolved</p>
         <p class="insight-value">${summary.submitted + summary.awaiting} entries</p>
-        <p class="insight-note">${summary.awaiting} awaiting a result, ${summary.submitted} submitted. Most of this year is still undecided.</p>
+        <p class="insight-note">${summary.awaiting} awaiting, ${summary.submitted} submitted.</p>
       </div>
       <div class="insight reveal">
         <p class="insight-label">Shipping pace</p>
         <p class="insight-value">${pace ? `${pace.entriesPerWeek.toFixed(1)} a week` : "No pace yet"}</p>
-        <p class="insight-note">${pace ? `Median gap of ${pace.medianGapDays} day between entries, after a ${pace.longestGap.days} day silence at the start.` : "Add dated entries to measure the pace."}</p>
+        <p class="insight-note">${pace ? `Median gap: ${pace.medianGapDays} day between entries.` : "Add dated entries to measure the pace."}</p>
       </div>
     </div>`;
 
@@ -625,23 +620,22 @@ function renderPatterns() {
       ${timeRailFigure(pace)}
       <div class="panel panel-wide reveal">
         <h3>The rhythm of the year</h3>
-        <p class="panel-note">Entries per month for all of 2026, stacked by result. January to September sit at zero. The year had not started yet.</p>
+        <p class="panel-note">Entries per month, stacked by result.</p>
         ${rhythmChart(months)}
         <div class="chart-legend">${legend}</div>
       </div>
       <div class="panel reveal">
         <h3>Results so far</h3>
-        <p class="panel-note">Each entry keeps the status it earned, including the ones still waiting.</p>
         ${barRows(statusRows)}
       </div>
       <div class="panel reveal">
         <h3>Technologies I kept reaching for</h3>
-        <p class="panel-note">${topTech ? `${escapeHtml(topTech.technology)} appears most, in ${topTech.total} entries. ` : ""}An entry counts once per technology it used, so these totals run past the entry count.</p>
+        <p class="panel-note">An entry counts once per technology it used, so these totals run past the entry count.</p>
         ${barRows(techRows)}
       </div>
       <div class="panel reveal">
         <h3>What the lessons kept saying</h3>
-        <p class="panel-note">Keyword themes across all ${taxonomy.eventsWithLessons} lessons, counted the same way in the warehouse. One lesson can carry two themes, so the bars add up past ${taxonomy.eventsWithLessons}. ${evidence.withEvidence} of ${evidence.total} entries have a public evidence link.</p>
+        <p class="panel-note">Keyword themes, counted the same way in the warehouse. One lesson can carry two themes. ${evidence.withEvidence} of ${evidence.total} entries have a public evidence link.</p>
         ${barRows(taxonomyRows)}
       </div>
     </div>`;
@@ -901,11 +895,11 @@ function renderSnowflake() {
 
   els.snowflake.innerHTML = `
     <div class="pipeline" aria-label="How the archive reaches the warehouse">
-      <div class="pipeline-step reveal"><span class="step-no">1</span><p><strong>Load the file.</strong> COPY INTO lands events.csv in ARCHIVE_EVENTS_RAW. INSERT SELECT then transforms it into ARCHIVE_EVENTS.</p></div>
-      <div class="pipeline-step reveal"><span class="step-no">2</span><p><strong>One row per entry.</strong> Technologies sit in an ARRAY column on that row.</p></div>
-      <div class="pipeline-step reveal"><span class="step-no">3</span><p><strong>Query the views.</strong> Eight views answer the questions. The reader role can see the views and nothing else.</p></div>
+      <div class="pipeline-step reveal"><span class="step-no">1</span><p><strong>Load the file.</strong> COPY INTO, then INSERT SELECT into ARCHIVE_EVENTS.</p></div>
+      <div class="pipeline-step reveal"><span class="step-no">2</span><p><strong>One row per entry.</strong> Technologies in an ARRAY column.</p></div>
+      <div class="pipeline-step reveal"><span class="step-no">3</span><p><strong>Query the views.</strong> The reader role sees eight views, nothing else.</p></div>
     </div>
-    <p class="panel-note warehouse-proof">Loaded and verified in Snowflake on 31 December 2026: 31 rows, 14 October to 30 December, eight views answering, and the reader role refused access to the base tables. The first load held 16 evidence links and was sealed in a zero-copy clone. A later audit found nine more links, the live table was resynced, and the warehouse summary verified 25 of 31 with evidence, with six entries still carrying no public link. The clone deliberately keeps 16, so the nine-link evidence drift stays visible while row drift remains zero. This page asks the live warehouse for each answer, verified working on 31 December 2026, and falls back to the committed snapshot only when the warehouse does not answer. The badge on each result says which source replied.</p>
+    <p class="panel-note warehouse-proof">Loaded and verified 31 December 2026: 31 rows, and the reader role was refused the base tables. The sealed clone keeps the first load at 16 evidence links; the live table was resynced to 25 of 31, so that drift stays visible.</p>
 
     <div class="question-tabs" role="tablist" aria-label="Warehouse questions">${tabs}</div>
 
@@ -930,7 +924,7 @@ function renderSnowflake() {
 
     <details class="panel capsule-sql reveal">
       <summary>Sealing 2026: the zero-copy clone and the 2027 capsule table</summary>
-      <p class="panel-note">The zero-copy clone was created in Snowflake on 31 December 2026 and holds the ${state.events.length} entries of 2026 as first sealed, with 16 evidence links. The live table was later resynced to 25 of 31 with evidence, so row drift is zero and the nine-link evidence drift is deliberate, at no extra storage until the two sides diverge further. The capsule table beside it is open and still empty, ready to hold 2027 intentions in the same theme vocabulary as the lesson taxonomy, so next year the same questions compare what 2026 taught against what 2027 intended. The visitor capsule on the Capsule page is stored locally in your browser.</p>
+      <p class="panel-note">The clone holds 2026 as first sealed, 16 evidence links, at no extra storage until it diverges. Beside it, the empty 2027 capsule table uses the same lesson themes, so next year the same questions compare intention against outcome.</p>
       <pre class="sql-block" tabindex="0" aria-label="SQL for the capsule clone and the 2027 intentions table"><code>${highlightSql(SQL_CAPSULE)}</code></pre>
     </details>`;
 
@@ -956,7 +950,7 @@ function renderSnowflake() {
     const status = $("#query-status");
     try {
       await navigator.clipboard.writeText(question.sql);
-      status.textContent = "SQL copied. Paste it into Snowsight and it runs against the same views.";
+      status.textContent = "SQL copied.";
       status.className = "form-status success";
     } catch {
       status.textContent = "This browser blocked the copy. Select the SQL above and copy it manually.";
@@ -992,8 +986,8 @@ async function runQuestion(question) {
     const nextStatus = $("#query-status");
     if (nextStatus) {
       nextStatus.textContent = live
-        ? `Live result from ${question.view}, read through the read-only backend.`
-        : `Snapshot result. The warehouse did not answer this time, so the answer was computed from the committed dataset with the same logic as ${question.view}.`;
+        ? `Live result from ${question.view}.`
+        : `Snapshot result. The warehouse did not answer this time.`;
       nextStatus.className = "form-status success";
     }
   }, wait);
@@ -1025,7 +1019,7 @@ function renderSavedCapsule() {
   if (!capsule) {
     wrap.innerHTML = `
       <div class="capsule-empty">
-        <p>No capsule in this browser yet. Write an intention on the left, seal it, and the countdown will show here.</p>
+        <p>No capsule sealed yet.</p>
       </div>`;
     return;
   }
@@ -1122,7 +1116,7 @@ function wireCapsule() {
       return;
     }
     renderSavedCapsule();
-    status.textContent = `Sealed. It opens on ${dateLabel(result.value.openDate)}, stored only in this browser.`;
+    status.textContent = `Sealed. Opens ${dateLabel(result.value.openDate)}.`;
     status.className = "form-status success";
     form.reset();
     count.textContent = "0";
@@ -1154,7 +1148,7 @@ function wireExport() {
       return;
     }
     download("a-year-built-from-a-phone.md", toMarkdown(state.meta, state.events), "text/markdown;charset=utf-8");
-    status.textContent = `Markdown export ready: ${state.events.length} entries with their lessons.`;
+    status.textContent = "Markdown downloaded.";
     status.className = "form-status success";
   });
   $("#export-json").addEventListener("click", () => {
@@ -1164,7 +1158,7 @@ function wireExport() {
       return;
     }
     download("a-year-built-from-a-phone.json", toJSONExport(state.meta, state.events), "application/json;charset=utf-8");
-    status.textContent = `JSON export ready: ${state.events.length} entries, summary included.`;
+    status.textContent = "JSON downloaded.";
     status.className = "form-status success";
   });
 }
@@ -1199,99 +1193,154 @@ wireCapsule();
 wireExport();
 init();
 
-/* ---------------- Hero crystal canvas: light hexagonal drift ---------------- */
-
-function initCrystals() {
+/* Hero particle field: one cream and cyan material morphing between
+   a phone, the number 78, the day rail, and a crystal. Vanilla canvas,
+   capped particles and DPR, paused off screen, static when reduced. */
+function initParticleField() {
   const canvas = $("#crystal-canvas");
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let width = 0;
-  let height = 0;
-  let crystals = [];
-  let raf = 0;
-  let running = false;
+  const headline = $("#hero-headline");
+  const dateEl = $("#hero-date");
+  const chapterEl = $("#hero-chapter-count");
+  const chapters = [
+    { text: "The year started<br>in October.", shape: 1 },
+    { text: "Losses stay<br>in the ledger.", shape: 2 },
+    { text: "Proof, not<br>promises.", shape: 3 },
+  ];
+  let width = 0, height = 0, raf = 0, running = false, visible = true;
+  let particles = [], targets = [], shapeIndex = 1, chapterIndex = 0;
+  let morphStart = performance.now(), lastChapter = performance.now();
+  let pointerX = 0, pointerY = 0, scrollShift = 0;
+  const startDate = Date.UTC(2026, 9, 14), endDate = Date.UTC(2026, 11, 30);
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  function seed() {
-    const count = Math.max(14, Math.min(30, Math.round(width / 22)));
-    crystals = Array.from({ length: count }, (_, i) => ({
-      x: (i * 137.5) % Math.max(width, 1),
-      y: (i * 89.3) % Math.max(height, 1),
-      r: 7 + ((i * 7) % 20),
-      speed: 0.08 + ((i * 13) % 10) / 90,
-      phase: (i * 0.7) % (Math.PI * 2),
-      warm: i % 9 === 0,
-    }));
+  function sampleText(text) {
+    const off = document.createElement("canvas");
+    off.width = 420; off.height = 300;
+    const octx = off.getContext("2d");
+    octx.fillStyle = "#fff";
+    octx.font = "800 230px -apple-system, BlinkMacSystemFont, sans-serif";
+    octx.textAlign = "center"; octx.textBaseline = "middle";
+    octx.fillText(text, 210, 158);
+    const data = octx.getImageData(0, 0, 420, 300).data;
+    const pts = [];
+    for (let y = 0; y < 300; y += 5) for (let x = 0; x < 420; x += 5) {
+      if (data[(y * 420 + x) * 4 + 3] > 120) pts.push([x / 420, y / 300]);
+    }
+    return pts;
   }
-
+  function shapePoints(kind, count) {
+    const pts = [];
+    if (kind === 1) return sampleText("78");
+    if (kind === 0) { // phone silhouette, cropped by the frame edge
+      for (let i = 0; i < count; i++) {
+        const t = i / count, side = i % 4;
+        if (side === 0) pts.push([0.34 + t * 0.001, 0.06 + ((i * 37) % 100) / 100 * 0.88]);
+        else if (side === 1) pts.push([0.86, 0.06 + ((i * 41) % 100) / 100 * 0.88]);
+        else if (side === 2) pts.push([0.34 + ((i * 53) % 100) / 100 * 0.52, 0.06]);
+        else pts.push([0.34 + ((i * 59) % 100) / 100 * 0.52, 0.94]);
+      }
+      return pts;
+    }
+    if (kind === 2) { // 78 day rail, lit days taller
+      for (let i = 0; i < count; i++) {
+        const day = i % 78, lit = (day * 29) % 10 < 3;
+        pts.push([0.04 + day / 77 * 0.92, 0.72 - ((i * 31) % 100) / 100 * (lit ? 0.46 : 0.14)]);
+      }
+      return pts;
+    }
+    for (let i = 0; i < count; i++) { // crystal hexagon rings
+      const ring = 0.16 + (i % 5) * 0.085, a = (i * 2.39996) % (Math.PI * 2);
+      const hex = ring / Math.max(0.72, Math.cos(((a + Math.PI / 6) % (Math.PI / 3)) - Math.PI / 6));
+      pts.push([0.58 + Math.cos(a) * hex * 0.82, 0.5 + Math.sin(a) * hex]);
+    }
+    return pts;
+  }
+  function setShape(kind) {
+    shapeIndex = kind;
+    const raw = shapePoints(kind, particles.length);
+    targets = particles.map((_, i) => {
+      const p = raw[Math.floor(i / particles.length * raw.length)] || [0.5, 0.5];
+      return { x: p[0] * width, y: p[1] * height };
+    });
+    morphStart = performance.now();
+  }
+  function seed() {
+    const count = Math.max(420, Math.min(950, Math.round(width * height / 520)));
+    particles = Array.from({ length: count }, (_, i) => ({
+      x: ((i * 137.5) % Math.max(width, 1)), y: ((i * 89.3) % Math.max(height, 1)),
+      r: i % 11 === 0 ? 2.4 : 1.55, cyan: i % 4 === 0, phase: (i * 0.7) % 6.283,
+    }));
+    setShape(shapeIndex);
+    for (const [i, p] of particles.entries()) { p.x = targets[i].x; p.y = targets[i].y; }
+  }
   function resize() {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    width = rect.width;
-    height = rect.height;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    width = rect.width; height = rect.height;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seed();
-    draw(0);
+    seed(); draw(performance.now());
   }
-
-  function hexPath(x, y, r, rotation) {
-    ctx.beginPath();
-    for (let side = 0; side < 6; side += 1) {
-      const angle = rotation + (side * Math.PI) / 3;
-      const px = x + Math.cos(angle) * r;
-      const py = y + Math.sin(angle) * r;
-      if (side === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-  }
-
-  function draw(time) {
+  function draw(now) {
     ctx.clearRect(0, 0, width, height);
-    for (const crystal of crystals) {
-      const drift = reduced ? 0 : (time * crystal.speed) / 16;
-      const y = ((crystal.y - drift) % (height + 60) + height + 60) % (height + 60) - 30;
-      const x = crystal.x + Math.sin(crystal.phase + time / 2400) * 6;
-      const rotation = crystal.phase + (reduced ? 0 : time / 9000);
-      hexPath(x, y, crystal.r, rotation);
-      ctx.fillStyle = crystal.warm ? "rgba(255, 107, 74, 0.10)" : "rgba(41, 181, 232, 0.10)";
+    const t = reduced ? 1 : Math.min(1, (now - morphStart) / 1500);
+    const ease = 1 - Math.pow(1 - t, 3);
+    for (const [i, p] of particles.entries()) {
+      const target = targets[i];
+      p.x += (target.x - p.x) * (reduced ? 1 : 0.045 + ease * 0.035);
+      p.y += (target.y - p.y) * (reduced ? 1 : 0.045 + ease * 0.035);
+      const drift = reduced ? 0 : Math.sin(now / 2600 + p.phase) * 2.2;
+      const x = p.x + drift + pointerX * (p.cyan ? 7 : 3);
+      const y = p.y + Math.cos(now / 3200 + p.phase) * (reduced ? 0 : 1.6) + pointerY * 4 - scrollShift;
+      ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.283);
+      ctx.fillStyle = p.cyan ? "rgba(91,205,245,0.92)" : "rgba(243,234,216,0.88)";
       ctx.fill();
-      ctx.strokeStyle = crystal.warm ? "rgba(194, 61, 28, 0.34)" : "rgba(11, 127, 168, 0.36)";
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-      hexPath(x, y, crystal.r * 0.45, rotation + 0.5);
-      ctx.strokeStyle = "rgba(14, 26, 36, 0.16)";
-      ctx.stroke();
     }
   }
-
-  function loop(time) {
-    draw(time);
+  function setChapter(next) {
+    chapterIndex = next;
+    const chapter = chapters[chapterIndex];
+    if (headline) {
+      headline.classList.add("chapter-out", "glitch");
+      setTimeout(() => {
+        headline.innerHTML = chapter.text;
+        headline.classList.remove("chapter-out");
+        setTimeout(() => headline.classList.remove("glitch"), 300);
+      }, reduced ? 0 : 320);
+    }
+    if (chapterEl) chapterEl.textContent = `0${chapterIndex + 1} / 03`;
+    setShape(chapter.shape);
+    lastChapter = performance.now();
+  }
+  function loop(now) {
+    if (!reduced && now - lastChapter > 4600) setChapter((chapterIndex + 1) % chapters.length);
+    if (dateEl && !reduced) {
+      const cycle = ((now - lastChapter) / 4600 + chapterIndex) / chapters.length;
+      const date = new Date(startDate + Math.min(1, cycle) * (endDate - startDate));
+      dateEl.textContent = `${date.getUTCDate()} ${months[date.getUTCMonth()]} 2026`;
+    }
+    draw(now);
     if (running) raf = requestAnimationFrame(loop);
   }
-
+  function start() { if (!running && visible && !document.hidden && !reduced) { running = true; raf = requestAnimationFrame(loop); } }
+  function stop() { running = false; cancelAnimationFrame(raf); }
   resize();
   window.addEventListener("resize", resize);
-  if (reduced) return;
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries.some((entry) => entry.isIntersecting);
-      if (visible && !running) {
-        running = true;
-        raf = requestAnimationFrame(loop);
-      } else if (!visible && running) {
-        running = false;
-        cancelAnimationFrame(raf);
-      }
-    },
-    { threshold: 0.05 },
-  );
-  observer.observe(canvas);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && running) { running = false; cancelAnimationFrame(raf); }
+  canvas.closest(".hero")?.addEventListener("pointermove", (event) => {
+    const rect = canvas.getBoundingClientRect();
+    pointerX = (event.clientX - rect.left) / rect.width - 0.5;
+    pointerY = (event.clientY - rect.top) / rect.height - 0.5;
   });
+  window.addEventListener("scroll", () => { scrollShift = Math.min(26, window.scrollY * 0.035); }, { passive: true });
+  if (reduced) { if (dateEl) dateEl.textContent = "14 Oct to 30 Dec 2026"; return; }
+  new IntersectionObserver((entries) => {
+    visible = entries.some((entry) => entry.isIntersecting);
+    if (visible) start(); else stop();
+  }, { threshold: 0.04 }).observe(canvas);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else start(); });
+  start();
 }
-
-initCrystals();
+initParticleField();

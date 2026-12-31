@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>A Year Built From a Phone</title>
   <meta name="description" content="A personal archive of a year that started in October: 31 entries in 78 calendar days, built with only an iPhone 15, wins, losses, and the most expensive lessons kept.">
-  <meta name="theme-color" content="#EEF3F6">
+  <meta name="theme-color" content="#0A141D">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 90,27 90,73 50,96 10,73 10,27' fill='none' stroke='%2329B5E8' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%230E1A24'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -21,7 +21,6 @@
       </svg>
       <span class="brand-text">
         <span class="brand-title">A Year Built From a Phone</span>
-        <span class="brand-sub">Glacier Ledger, 2026</span>
       </span>
     </a>
     <nav class="main-nav" aria-label="Archive sections"><span class="nav-indicator" aria-hidden="true"></span>
@@ -53,13 +52,17 @@
           </g>
         </svg>
         <span class="hero-ghost" aria-hidden="true">78</span>
+        <span class="hero-corner hero-corner-tl" aria-hidden="true">Archive / 2026</span>
+        <span class="hero-corner hero-corner-tr" aria-hidden="true">One phone</span>
+        <span class="hero-corner hero-corner-bl" aria-hidden="true">14 Oct to 30 Dec</span>
+        <span class="hero-corner hero-corner-br" aria-hidden="true">Snowflake live</span>
         <div class="hero-copy">
           <p class="kicker">DEV New Year Challenge · Best Use of Snowflake</p>
-          <h1 id="archive-heading" tabindex="-1">The year started<br>in October.</h1>
+          <p class="hero-date-scrub" aria-hidden="true"><span id="hero-date">14 Oct 2026</span><i></i><span id="hero-chapter-count">01 / 03</span></p>
+          <h1 id="archive-heading" tabindex="-1" aria-label="The year started in October."><span id="hero-headline">The year started<br>in October.</span></h1>
           <p class="lede">
-            Nine quiet months. Then the first public repository landed on 14 October,
-            and the rest of the year filled up fast: 31 entries in 78 calendar days,
-            built from an iPhone 15. One won. Seven lost. All of them are in here.
+            Nine quiet months, then everything at once. Built from an iPhone 15,
+            losses kept.
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="#snowflake">Ask the warehouse</a>
@@ -73,7 +76,6 @@
           <canvas id="crystal-canvas"></canvas>
           <div class="phone-frame">
             <div class="phone-notch"></div>
-            <p class="phone-kicker">14 Oct to 30 Dec 2026</p>
             <p class="phone-figure"><span id="hero-days">78</span><span class="phone-figure-unit">calendar days</span></p>
             <div class="phone-rows">
               <span><i class="dot dot-submitted"></i>Evidence, Not Testimony</span>
@@ -117,24 +119,18 @@
 
     <section id="view-patterns" class="view" aria-labelledby="patterns-heading" hidden>
       <div class="view-head">
-        <p class="kicker">Patterns</p>
         <h2 id="patterns-heading" tabindex="-1">What the year actually looked like</h2>
-        <p class="lede">Every number here comes from the same 31 entries in the archive. The empty months stay in. They are part of the year too.</p>
+        <p class="lede">The empty months stay in. They are part of the year.</p>
       </div>
       <div id="patterns-content"></div>
     </section>
 
     <section id="view-snowflake" class="view" aria-labelledby="snowflake-heading" hidden>
       <div class="view-head">
-        <p class="kicker">Snowflake</p>
         <h2 id="snowflake-heading" tabindex="-1">The warehouse behind the ledger</h2>
         <p class="lede">
-          Pick a question and run it. I loaded this ledger into Snowflake on
-          31 December 2026 and checked the numbers there. The SQL below is the real
-          warehouse query, and this page asks the live warehouse for the answer.
-          If the warehouse does not answer, the result comes from the committed
-          snapshot with the same logic, and the badge on each result says which
-          one answered.
+          Pick a question and run it against the live warehouse. The badge on
+          each result says whether Snowflake or the snapshot answered.
         </p>
       </div>
       <div id="snowflake-content"></div>
@@ -142,11 +138,10 @@
 
     <section id="view-capsule" class="view" aria-labelledby="capsule-heading" hidden>
       <div class="view-head">
-        <p class="kicker">Capsule</p>
         <h2 id="capsule-heading" tabindex="-1">Seal one intention for 2027</h2>
         <p class="lede">
-          Write one intention for 2027, pick the date it opens, and it stays sealed
-          in this browser until then. Nothing leaves your device.
+          It stays sealed in this browser until the date you pick. Nothing
+          leaves your device.
         </p>
       </div>
       <div class="capsule-layout">
@@ -157,7 +152,7 @@
             <p class="field-error" id="capsule-name-error" hidden></p>
           </div>
           <div class="filter-field">
-            <label for="capsule-intention">One intention for 2027</label>
+            <label for="capsule-intention">Your intention</label>
             <textarea id="capsule-intention" name="intention" rows="3" maxlength="280" placeholder="Ship one product that real people pay for."></textarea>
             <p class="field-hint"><span id="capsule-count">0</span> of 280 characters</p>
             <p class="field-error" id="capsule-intention-error" hidden></p>
@@ -188,17 +183,14 @@
 
     <section id="view-about" class="view" aria-labelledby="about-heading" hidden>
       <div class="view-head">
-        <p class="kicker">About</p>
         <h2 id="about-heading" tabindex="-1">Why this archive exists</h2>
       </div>
       <div class="about-grid">
         <div class="about-copy">
           <p>
-            I am Andi Pangeran Maulana, a builder from Indonesia. My 2026 started late.
-            The first public repository went up on 14 October, and the next 78 calendar
-            days were packed. I have no laptop, so all of it happened on an iPhone 15:
-            reviewing code, recording demos, submitting forms, reading results late at
-            night.
+            I am Andi Pangeran Maulana, a builder from Indonesia. I have no laptop,
+            so all of it happened on an iPhone 15: reviewing code, recording demos,
+            submitting forms, reading results late at night.
           </p>
           <p>
             Most portfolios keep only the wins. This one keeps the losses and the
@@ -209,23 +201,17 @@
           <p id="about-source"></p>
           <h3 class="about-subhead">Check it yourself</h3>
           <ol class="verify-list">
-            <li>Filter the archive to <strong>Lost</strong>. Seven entries, each with its lesson. I deleted nothing to make the year look better.</li>
-            <li>Open <strong>Patterns</strong>. January to September are flat zero, December carries 22 of the 31 entries, and the longest silence was 27 days.</li>
-            <li>Open <strong>Snowflake</strong> and run the questions. The warehouse was loaded and verified on 31 December 2026, the explorer answers live from it, and every result badge says whether the answer came from the warehouse or the snapshot fallback.</li>
+            <li>Filter the archive to <strong>Lost</strong>. I deleted nothing to make the year look better.</li>
+            <li>Open <strong>Patterns</strong>. The empty months and the silence are still there.</li>
+            <li>Open <strong>Snowflake</strong> and run the questions. Every badge says which source answered.</li>
           </ol>
           <h3 class="about-subhead">How the pieces fit</h3>
           <p class="arch-flow" aria-label="Architecture: dataset to stage to raw landing table to warehouse table to analytical views to this site, with a labelled snapshot fallback">
             <span>events.csv</span><i aria-hidden="true">→</i><span>internal stage</span><i aria-hidden="true">→</i><span>ARCHIVE_EVENTS_RAW</span><i aria-hidden="true">→</i><span>ARCHIVE_EVENTS</span><i aria-hidden="true">→</i><span>8 analytical views</span><i aria-hidden="true">→</i><span>read-only API</span><i aria-hidden="true">→</i><span>this page</span>
           </p>
-          <p>
-            The dataset is the archive. Snowflake sits on top of it and does the
-            counting. When the warehouse is asleep, the page falls back to the snapshot
-            and labels it, so it stays readable either way.
-          </p>
         </div>
         <div class="about-export">
           <h3>Take the archive with you</h3>
-          <p>Download the full ledger, lessons included, and query it yourself.</p>
           <div class="export-actions">
             <button class="button button-primary" type="button" id="export-markdown">Download Markdown</button>
             <button class="button button-quiet" type="button" id="export-json">Download JSON</button>
@@ -237,7 +223,7 @@
   </main>
 
   <footer class="footer">
-    <p id="footer-line">A Year Built From a Phone · Andi Pangeran Maulana · Glacier Ledger</p>
+    <p id="footer-line">Andi Pangeran Maulana</p>
   </footer>
 
   <dialog id="event-dialog" class="event-dialog" aria-labelledby="dialog-title">
