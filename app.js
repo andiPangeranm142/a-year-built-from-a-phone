@@ -38,6 +38,8 @@ const state = {
   question: "rhythm",
   questionSource: "snapshot",
   liveRows: {},
+  liveStatus: {}, // per question: "checking" | "live" | "snapshot"
+  liveRequests: {}, // per question: in-flight promise, so we never spam
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -87,10 +89,13 @@ function applyRoute({ focusHeading = false } = {}) {
   requestAnimationFrame(moveNavIndicator);
   armReveals($(`#view-${route}`));
   if (focusHeading) {
+    // Jump instantly: a smooth scroll from deep in the previous view left
+    // the new heading sliding under the sticky bar on iPhone Safari.
+    window.scrollTo(0, 0);
     const heading = $(`#view-${route} h1, #view-${route} h2`);
     heading?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "auto" });
   }
+  if (route === "snowflake" && state.loaded) ensureLiveQuestion(state.question);
 }
 
 window.addEventListener("hashchange", () => applyRoute({ focusHeading: true }));
@@ -129,7 +134,7 @@ const revealObserver = "IntersectionObserver" in window && !window.matchMedia("(
           revealObserver.unobserve(entry.target);
         }
       }
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" })
+    }, { threshold: 0, rootMargin: "0px 0px 12% 0px" })
   : null;
 function armReveals(root = document) {
   if (!revealObserver) return;
@@ -357,7 +362,7 @@ function wireFilters() {
     els.statusFilter.value = "lost";
     renderLedger();
     document.querySelector(".archive-layout")?.scrollIntoView({
-      behavior: REDUCED_MOTION.matches ? "auto" : "smooth",
+      behavior: "auto",
       block: "start",
     });
   });
@@ -857,26 +862,56 @@ function liveAnswer(questionId, rows) {
 // Asks the read-only backend for live rows. Only attempted on a real host,
 // never on localhost, so local preview stays clean and honest. Any failure
 // leaves the snapshot answer in place with its snapshot label.
-async function fetchLiveRows(questionId) {
-  if (state.liveRows[questionId]) return state.liveRows[questionId];
+function fetchLiveRows(questionId, { force = false } = {}) {
+  if (state.liveRows[questionId]) return Promise.resolve(state.liveRows[questionId]);
+  if (state.liveRequests[questionId]) return state.liveRequests[questionId];
+  if (!force && state.liveStatus[questionId] === "snapshot") return Promise.resolve(null);
   const host = window.location.hostname;
-  if (!host || host === "localhost" || host === "127.0.0.1") return null;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const response = await fetch(`/api/questions?q=${encodeURIComponent(questionId)}`, {
-      headers: { Accept: "application/json" },
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!response.ok) return null;
-    const payload = await response.json();
-    if (payload.source !== "snowflake" || !Array.isArray(payload.rows)) return null;
-    state.liveRows[questionId] = payload.rows;
-    return payload.rows;
-  } catch {
-    return null;
+  if (!host || host === "localhost" || host === "127.0.0.1") {
+    state.liveStatus[questionId] = "snapshot";
+    return Promise.resolve(null);
   }
+  state.liveStatus[questionId] = "checking";
+  const request = (async () => {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      const response = await fetch(`/api/questions?q=${encodeURIComponent(questionId)}`, {
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!response.ok) throw new Error("backend");
+      const payload = await response.json();
+      if (payload.source !== "snowflake" || !Array.isArray(payload.rows)) throw new Error("snapshot");
+      state.liveRows[questionId] = payload.rows;
+      state.liveStatus[questionId] = "live";
+      return payload.rows;
+    } catch {
+      state.liveStatus[questionId] = "snapshot";
+      return null;
+    } finally {
+      delete state.liveRequests[questionId];
+    }
+  })();
+  state.liveRequests[questionId] = request;
+  return request;
+}
+
+// Opening the Snowflake view (or picking a question) runs it once against
+// the warehouse, so the badge tells the truth without a manual Run press.
+// Results are cached per question for the session; failures stay snapshot.
+function ensureLiveQuestion(questionId) {
+  if (state.liveRows[questionId] || state.liveStatus[questionId]) return;
+  const activeId = document.activeElement?.id;
+  fetchLiveRows(questionId).then(() => {
+    if (currentRoute() !== "snowflake" || state.question !== questionId) return;
+    renderSnowflake();
+    if (activeId && document.getElementById(activeId)) {
+      document.getElementById(activeId).focus({ preventScroll: true });
+    }
+  });
+  if (currentRoute() === "snowflake" && state.question === questionId) renderSnowflake();
 }
 
 function renderSnowflake() {
@@ -886,7 +921,9 @@ function renderSnowflake() {
   const rows = live ? liveAnswer(question.id, live) : answer.rows;
   const sourceBadge = live
     ? `<span class="source-badge live">Live warehouse result · ${question.view}</span>`
-    : `<span class="source-badge">Snapshot result · same logic as ${question.view}</span>`;
+    : state.liveStatus[question.id] === "checking"
+      ? `<span class="source-badge checking">Checking the warehouse · ${question.view}</span>`
+      : `<span class="source-badge">Snapshot result · same logic as ${question.view}</span>`;
 
   const tabs = WAREHOUSE_QUESTIONS.map((q) => `
     <button class="question-tab" type="button" role="tab" id="qtab-${q.id}"
@@ -965,6 +1002,7 @@ function selectQuestion(id, { focus }) {
   state.question = id;
   renderSnowflake();
   if (focus) $(`#qtab-${id}`)?.focus();
+  ensureLiveQuestion(id);
 }
 
 // Running a question shows a brief working state, asks the backend for live
@@ -979,7 +1017,7 @@ async function runQuestion(question) {
   result.setAttribute("aria-busy", "true");
   result.classList.add("result-running");
   const started = performance.now();
-  const live = await fetchLiveRows(question.id);
+  const live = await fetchLiveRows(question.id, { force: true });
   const wait = REDUCED_MOTION.matches ? 0 : Math.max(0, 420 - (performance.now() - started));
   setTimeout(() => {
     renderSnowflake();
@@ -1179,6 +1217,7 @@ async function init() {
     else renderLedger();
     renderPatterns();
     renderSnowflake();
+    if (currentRoute() === "snowflake") ensureLiveQuestion(state.question);
     els.status.textContent = `Archive loaded: ${state.events.length} entries.`;
   } catch (error) {
     renderLoadError(error instanceof Error ? error.message : "The snapshot file could not be read.");
@@ -1300,16 +1339,19 @@ function initParticleField() {
       ctx.fill();
     }
   }
+  let chapterTimer = 0;
   function setChapter(next) {
     chapterIndex = next;
     const chapter = chapters[chapterIndex];
     if (headline) {
-      headline.classList.add("chapter-out", "glitch");
-      setTimeout(() => {
+      // Clean fade only: the text swaps while fully transparent, so two
+      // chapters are never visible together (ghosting on iPhone Safari).
+      clearTimeout(chapterTimer);
+      headline.classList.add("chapter-out");
+      chapterTimer = setTimeout(() => {
         headline.innerHTML = chapter.text;
         headline.classList.remove("chapter-out");
-        setTimeout(() => headline.classList.remove("glitch"), 300);
-      }, reduced ? 0 : 320);
+      }, reduced ? 0 : 190);
     }
     if (chapterEl) chapterEl.textContent = `0${chapterIndex + 1} / 03`;
     setShape(chapter.shape);
@@ -1320,7 +1362,8 @@ function initParticleField() {
     if (dateEl && !reduced) {
       const cycle = ((now - lastChapter) / 4600 + chapterIndex) / chapters.length;
       const date = new Date(startDate + Math.min(1, cycle) * (endDate - startDate));
-      dateEl.textContent = `${date.getUTCDate()} ${months[date.getUTCMonth()]} 2026`;
+      const label = `${date.getUTCDate()} ${months[date.getUTCMonth()]} 2026`;
+      if (label !== dateEl.textContent) dateEl.textContent = label;
     }
     draw(now);
     if (running) raf = requestAnimationFrame(loop);
