@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Year Built From a Phone</title>
+  <meta name="description" content="A personal archive of a year that started in October: 31 entries in 78 calendar days, built with only an iPhone 15, wins, losses, and the most expensive lessons kept.">
+  <meta name="theme-color" content="#EEF3F6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 90,27 90,73 50,96 10,73 10,27' fill='none' stroke='%2329B5E8' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%230E1A24'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the archive</a>
+
+  <header class="topbar">
+    <a class="brand" href="#archive" aria-label="A Year Built From a Phone, back to the archive">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M50 4 V96 M10 27 L90 73 M90 27 L10 73" stroke="currentColor" stroke-width="2.5" opacity="0.45"/>
+        <circle cx="50" cy="50" r="8" fill="#0E1A24"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-title">A Year Built From a Phone</span>
+        <span class="brand-sub">Glacier Ledger, 2026</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Archive sections">
+      <a href="#archive" data-route="archive">Archive</a>
+      <a href="#patterns" data-route="patterns">Patterns</a>
+      <a href="#snowflake" data-route="snowflake">Snowflake</a>
+      <a href="#capsule" data-route="capsule">Capsule</a>
+      <a href="#about" data-route="about">About</a>
+    </nav>
+  </header>
+
+  <main id="main" class="main">
+    <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
+
+    <section id="view-archive" class="view" aria-labelledby="archive-heading">
+      <div class="hero">
+        <svg class="hero-contours" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="#29B5E8" stroke-width="1.2">
+            <path d="M-40 300 C120 240 220 330 380 270 S600 190 700 230" opacity="0.28"/>
+            <path d="M-40 260 C120 200 230 290 390 230 S600 150 700 190" opacity="0.22"/>
+            <path d="M-40 220 C130 160 240 250 400 190 S600 110 700 150" opacity="0.16"/>
+            <path d="M-40 180 C140 120 250 210 410 150 S600 70 700 110" opacity="0.11"/>
+            <path d="M-40 340 C110 285 210 365 370 310 S590 235 700 270" opacity="0.34"/>
+          </g>
+          <g fill="none" stroke="#0E1A24" stroke-width="1">
+            <polygon points="540,52 574,72 574,112 540,132 506,112 506,72" opacity="0.20"/>
+            <polygon points="540,74 555,83 555,101 540,110 525,101 525,83" opacity="0.28"/>
+            <polygon points="96,60 118,73 118,99 96,112 74,99 74,73" opacity="0.14"/>
+          </g>
+        </svg>
+        <div class="hero-copy">
+          <p class="kicker">DEV New Year Challenge · Best Use of Snowflake</p>
+          <h1 id="archive-heading" tabindex="-1">The year started<br>in October.</h1>
+          <p class="lede">
+            Nine quiet months. Then the first public repository landed on 14 October,
+            and the rest of the year filled up fast: 31 entries in 78 calendar days,
+            built from an iPhone 15. One won. Seven lost. All of them are in here.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#snowflake">Ask the warehouse</a>
+            <button class="button button-quiet" type="button" id="hero-losses">Read the losses first</button>
+          </div>
+          <p class="source-line" id="source-line">Loading the archive snapshot.</p>
+          <dl class="hero-stats" id="hero-stats" aria-label="Archive totals"></dl>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <canvas id="crystal-canvas"></canvas>
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <p class="phone-kicker">14 Oct to 30 Dec 2026</p>
+            <p class="phone-figure"><span id="hero-days">78</span><span class="phone-figure-unit">calendar days</span></p>
+            <div class="phone-rows">
+              <span><i class="dot dot-submitted"></i>Evidence, Not Testimony</span>
+              <span><i class="dot dot-won"></i>Golden Wayang set</span>
+              <span><i class="dot dot-lost"></i>Perisai</span>
+              <span><i class="dot dot-awaiting"></i>Airlock</span>
+              <span><i class="dot dot-submitted"></i>Still Valid</span>
+            </div>
+            <p class="phone-foot"><span id="hero-repos">39</span> public repositories by 31 Dec 2026</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="archive-layout">
+        <form class="filters" id="filters" aria-label="Filter the archive">
+          <div class="filter-field filter-search">
+            <label for="filter-query">Search the ledger</label>
+            <input id="filter-query" name="query" type="search" placeholder="Title, contest, lesson, technology" autocomplete="off">
+          </div>
+          <div class="filter-field">
+            <label for="filter-month">Month</label>
+            <select id="filter-month" name="month"><option value="">All months</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-status">Result</label>
+            <select id="filter-status" name="status"><option value="">All results</option></select>
+          </div>
+          <div class="filter-field filter-technology">
+            <label for="filter-technology">Technology</label>
+            <select id="filter-technology" name="technology"><option value="">All technologies</option></select>
+          </div>
+          <button class="button button-quiet" type="button" id="filter-reset">Reset filters</button>
+          <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="ledger-wrap">
+          <div id="ledger" aria-busy="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-patterns" class="view" aria-labelledby="patterns-heading" hidden>
+      <div class="view-head">
+        <p class="kicker">Patterns</p>
+        <h2 id="patterns-heading" tabindex="-1">What the year actually looked like</h2>
+        <p class="lede">Every number here comes from the same 31 entries in the archive. The empty months stay in. They are part of the year too.</p>
+      </div>
+      <div id="patterns-content"></div>
+    </section>
+
+    <section id="view-snowflake" class="view" aria-labelledby="snowflake-heading" hidden>
+      <div class="view-head">
+        <p class="kicker">Snowflake</p>
+        <h2 id="snowflake-heading" tabindex="-1">The warehouse behind the ledger</h2>
+        <p class="lede">
+          Pick a question and run it. I loaded this ledger into Snowflake on
+          31 December 2026 and checked the numbers there. The SQL below is the real
+          warehouse query, and this page asks the live warehouse for the answer.
+          If the warehouse does not answer, the result comes from the committed
+          snapshot with the same logic, and the badge on each result says which
+          one answered.
+        </p>
+      </div>
+      <div id="snowflake-content"></div>
+    </section>
+
+    <section id="view-capsule" class="view" aria-labelledby="capsule-heading" hidden>
+      <div class="view-head">
+        <p class="kicker">Capsule</p>
+        <h2 id="capsule-heading" tabindex="-1">Seal one intention for 2027</h2>
+        <p class="lede">
+          Write one intention for 2027, pick the date it opens, and it stays sealed
+          in this browser until then. Nothing leaves your device.
+        </p>
+      </div>
+      <div class="capsule-layout">
+        <form class="capsule-form" id="capsule-form" novalidate>
+          <div class="filter-field">
+            <label for="capsule-name">Nickname <span class="optional">(optional)</span></label>
+            <input id="capsule-name" name="name" type="text" maxlength="40" autocomplete="nickname" placeholder="Andi">
+            <p class="field-error" id="capsule-name-error" hidden></p>
+          </div>
+          <div class="filter-field">
+            <label for="capsule-intention">One intention for 2027</label>
+            <textarea id="capsule-intention" name="intention" rows="3" maxlength="280" placeholder="Ship one product that real people pay for."></textarea>
+            <p class="field-hint"><span id="capsule-count">0</span> of 280 characters</p>
+            <p class="field-error" id="capsule-intention-error" hidden></p>
+          </div>
+          <div class="filter-field">
+            <label for="capsule-theme">Lesson theme it answers</label>
+            <select id="capsule-theme" name="theme">
+              <option value="adoption">Adoption</option>
+              <option value="proof">Proof</option>
+              <option value="scope">Scope</option>
+              <option value="polish">Polish</option>
+              <option value="timing">Timing</option>
+              <option value="other" selected>Other</option>
+            </select>
+            <p class="field-error" id="capsule-theme-error" hidden></p>
+          </div>
+          <div class="filter-field">
+            <label for="capsule-open-date">Opening date</label>
+            <input id="capsule-open-date" name="openDate" type="date">
+            <p class="field-error" id="capsule-open-date-error" hidden></p>
+          </div>
+          <button class="button button-primary" type="submit">Seal the capsule</button>
+          <p class="form-status" id="capsule-status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="capsule-saved" class="capsule-saved"></div>
+      </div>
+    </section>
+
+    <section id="view-about" class="view" aria-labelledby="about-heading" hidden>
+      <div class="view-head">
+        <p class="kicker">About</p>
+        <h2 id="about-heading" tabindex="-1">Why this archive exists</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-copy">
+          <p>
+            I am Andi Pangeran Maulana, a builder from Indonesia. My 2026 started late.
+            The first public repository went up on 14 October, and the next 78 calendar
+            days were packed. I have no laptop, so all of it happened on an iPhone 15:
+            reviewing code, recording demos, submitting forms, reading results late at
+            night.
+          </p>
+          <p>
+            Most portfolios keep only the wins. This one keeps the losses and the
+            abandoned drafts too, plus the entries still waiting for an answer. The
+            losses taught me the most. A polished demo that nobody uses proves very
+            little, and finishing something small beats announcing something big.
+          </p>
+          <p id="about-source"></p>
+          <h3 class="about-subhead">Check it yourself</h3>
+          <ol class="verify-list">
+            <li>Filter the archive to <strong>Lost</strong>. Seven entries, each with its lesson. I deleted nothing to make the year look better.</li>
+            <li>Open <strong>Patterns</strong>. January to September are flat zero, December carries 22 of the 31 entries, and the longest silence was 27 days.</li>
+            <li>Open <strong>Snowflake</strong> and run the questions. The warehouse was loaded and verified on 31 December 2026, the explorer answers live from it, and every result badge says whether the answer came from the warehouse or the snapshot fallback.</li>
+          </ol>
+          <h3 class="about-subhead">How the pieces fit</h3>
+          <p class="arch-flow" aria-label="Architecture: dataset to stage to raw landing table to warehouse table to analytical views to this site, with a labelled snapshot fallback">
+            <span>events.csv</span><i aria-hidden="true">→</i><span>internal stage</span><i aria-hidden="true">→</i><span>ARCHIVE_EVENTS_RAW</span><i aria-hidden="true">→</i><span>ARCHIVE_EVENTS</span><i aria-hidden="true">→</i><span>8 analytical views</span><i aria-hidden="true">→</i><span>read-only API</span><i aria-hidden="true">→</i><span>this page</span>
+          </p>
+          <p>
+            The dataset is the archive. Snowflake sits on top of it and does the
+            counting. When the warehouse is asleep, the page falls back to the snapshot
+            and labels it, so it stays readable either way.
+          </p>
+        </div>
+        <div class="about-export">
+          <h3>Take the archive with you</h3>
+          <p>Download the full ledger, lessons included, and query it yourself.</p>
+          <div class="export-actions">
+            <button class="button button-primary" type="button" id="export-markdown">Download Markdown</button>
+            <button class="button button-quiet" type="button" id="export-json">Download JSON</button>
+          </div>
+          <p class="form-status" id="export-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p id="footer-line">A Year Built From a Phone · Andi Pangeran Maulana · Glacier Ledger</p>
+  </footer>
+
+  <dialog id="event-dialog" class="event-dialog" aria-labelledby="dialog-title">
+    <div id="dialog-content"></div>
+  </dialog>
+
+  <noscript>
+    <p class="noscript-note">Turn on JavaScript to browse the ledger. The data itself lives in data/events.json.</p>
+  </noscript>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

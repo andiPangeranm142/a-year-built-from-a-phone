@@ -1,0 +1,5 @@
+.wrangler/
+node_modules/
+docs/qa/
+.dev.vars
+*.p8

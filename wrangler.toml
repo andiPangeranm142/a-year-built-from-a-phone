@@ -1,0 +1,14 @@
+name = "a-year-built-from-a-phone"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+# Plain configuration only. The private key is a platform secret named
+# SNOWFLAKE_PRIVATE_KEY and must never be written in this file.
+[vars]
+SNOWFLAKE_ACCOUNT = "ynsadkb-re40689"
+SNOWFLAKE_USER = "ARCHIVE_BACKEND_READER"
+SNOWFLAKE_PUBLIC_KEY_FP = "bO1uV4RSPVNNlHmg7PDSXlaIVlVNpuoZYd53X0C3AwU="

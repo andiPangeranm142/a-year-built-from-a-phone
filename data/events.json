@@ -1,0 +1,432 @@
+{
+  "meta": {
+    "title": "A Year Built From a Phone",
+    "owner": "Andi Pangeran Maulana",
+    "snapshotLabel": "Local archive snapshot, compiled 31 December 2026",
+    "sourceNote": "Compiled from the builder's own project records and public repositories. The year started late: the first public repository was created on 14 October 2026, and 31 entries were recorded across the 78 calendar days to 30 December 2026. The GitHub account held 39 public repositories on 31 December 2026. Results marked awaiting were still open at compile time.",
+    "publicRepos": 39,
+    "publicReposAsOf": "31 December 2026"
+  },
+  "events": [
+    {
+      "id": "evidence-not-testimony",
+      "date": "2026-10-14",
+      "title": "Evidence, Not Testimony",
+      "contest": "First public build",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "submitted",
+      "summary": "The first public repository of the year: a single page HTML build arguing that evidence should carry more weight than testimony.",
+      "lesson": "Starting with one file beat waiting for the perfect stack. The claim in the title became the standard for everything after it.",
+      "evidenceUrl": "https://github.com/andiPangeranm142/evidence-not-testimony"
+    },
+    {
+      "id": "a-receipt-is-not-a-right",
+      "date": "2026-10-18",
+      "title": "A Receipt Is Not a Right",
+      "contest": "First public build",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "submitted",
+      "summary": "The second public repository, four days later: a single page HTML build on the difference between holding a receipt and holding a right.",
+      "lesson": "Naming a distinction clearly is a build of its own. The year sped up right after it.",
+      "evidenceUrl": "https://github.com/andiPangeranm142/A-Receipt-Is-Not-a-Right"
+    },
+    {
+      "id": "stockpilot-base",
+      "date": "2026-11-14",
+      "title": "StockPilot",
+      "contest": "Base Stocks Maxxing",
+      "technologies": [
+        "Base"
+      ],
+      "status": "awaiting",
+      "summary": "An onchain stock portfolio agent that completed 14 recorded rebalances before the deadline.",
+      "lesson": "A live track record, even a losing one, is stronger proof than a backtest screenshot.",
+      "evidenceUrl": "https://github.com/andiPangeranm142/stockpilot"
+    },
+    {
+      "id": "agentpay-qday",
+      "date": "2026-11-20",
+      "title": "AgentPay",
+      "contest": "QDay Aevum Builder Challenge #1",
+      "technologies": [
+        "QoreChain"
+      ],
+      "status": "lost",
+      "summary": "An AI payment agent that could pay only within revocable, least privilege session key limits.",
+      "lesson": "Least privilege design is not optional when an agent can move money.",
+      "evidenceUrl": "https://dorahacks.io/build/51412"
+    },
+    {
+      "id": "briefminion-cortensor",
+      "date": "2026-11-21",
+      "title": "BriefMinion",
+      "contest": "Cortensor Hackathon #5",
+      "technologies": [
+        "Cortensor",
+        "Python"
+      ],
+      "status": "awaiting",
+      "summary": "A Cortensor agent submitted with a demo video, a passing test suite, and a community catalog pull request.",
+      "lesson": "If the sponsor platform never comes live, the entry must still stand on its own.",
+      "evidenceUrl": "https://dorahacks.io/build/51475"
+    },
+    {
+      "id": "evidence-desk",
+      "date": "2026-11-23",
+      "title": "Evidence Desk",
+      "contest": "Open Agentic Web Challenge",
+      "technologies": [
+        "JavaScript"
+      ],
+      "status": "submitted",
+      "summary": "A citation firewall that checks claims against hundreds of news items from dozens of outlets before an agent answers.",
+      "lesson": "Adoption by one real builder beats another internal benchmark.",
+      "evidenceUrl": "https://devpost.com/software/evidence-desk-dr36qz"
+    },
+    {
+      "id": "sightline-cloud9",
+      "date": "2026-11-24",
+      "title": "SIGHTLINE",
+      "contest": "Cloud9 x JetBrains Hackathon",
+      "technologies": [
+        "JetBrains Junie"
+      ],
+      "status": "submitted",
+      "summary": "An esports scouting tool with an evidence gate that refuses to answer when the data is not there.",
+      "lesson": "Failing closed is a feature judges can test in one click.",
+      "evidenceUrl": "https://devpost.com/software/sightline-6iy3s1"
+    },
+    {
+      "id": "perisai-buildhybridai",
+      "date": "2026-11-27",
+      "title": "Perisai",
+      "contest": "#BuildHybridAI (Google Firebase)",
+      "technologies": [
+        "Firebase AI Logic",
+        "Gemini Nano",
+        "React",
+        "TypeScript"
+      ],
+      "status": "lost",
+      "summary": "A scam shield that triages suspicious messages on device so the message never leaves the phone.",
+      "lesson": "Privacy is the feature, but the cloud half still has to work on judging day.",
+      "evidenceUrl": "https://devpost.com/software/perisai-8wzcgd"
+    },
+    {
+      "id": "already-solved-contextcon",
+      "date": "2026-11-29",
+      "title": "Already Solved",
+      "contest": "ContextCon 2027",
+      "technologies": [
+        "JavaScript"
+      ],
+      "status": "submitted",
+      "summary": "A support agent that solves repeat tickets from memory, scoring 23 of 24 against a 12 of 24 baseline.",
+      "lesson": "One honest outside tester is worth more than a second session from the same person.",
+      "evidenceUrl": "https://already-solved.netlify.app"
+    },
+    {
+      "id": "seance-kiroween",
+      "date": "2026-12-01",
+      "title": "Séance",
+      "contest": "Kiroween 2026",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Wayback Machine CDX API",
+        "Cloudflare Workers"
+      ],
+      "status": "awaiting",
+      "summary": "An app that raises dead links by reconstructing archived pages into a readable, exportable version.",
+      "lesson": "A memorable theme carries a simple idea further than extra features do.",
+      "evidenceUrl": "https://devpost.com/software/seance-10ixek"
+    },
+    {
+      "id": "golden-wayang-wearables",
+      "date": "2026-12-03",
+      "title": "Golden Wayang Crown set",
+      "contest": "Wearables bounty",
+      "technologies": [
+        "3D wearables"
+      ],
+      "status": "won",
+      "summary": "Four wearable items, a crown, batik shirt, batik pants, and sneakers, were approved and the reward was paid in full.",
+      "lesson": "Cultural identity, made carefully, can be the whole product.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "qorechain-three-builds",
+      "date": "2026-12-03",
+      "title": "QoreRollup, QoreVest and Quantum Vault",
+      "contest": "QoreChain Developer Fest",
+      "technologies": [
+        "QoreChain",
+        "Solidity"
+      ],
+      "status": "awaiting",
+      "summary": "Three builds shipped for one fest: a deposit watcher settling rollup batches, a vesting contract, and a time locked vault.",
+      "lesson": "A watcher that keeps running in public is proof the system is alive.",
+      "evidenceUrl": "https://github.com/andiPangeranm142/qorerollup"
+    },
+    {
+      "id": "capcut-marketing-skills",
+      "date": "2026-12-09",
+      "title": "PULSE and three companion skills",
+      "contest": "CapCut Marketing Skill Challenge",
+      "technologies": [
+        "CapCut"
+      ],
+      "status": "awaiting",
+      "summary": "Four marketing skills were submitted, led by PULSE, a short form CGI reel workflow.",
+      "lesson": "Ship the workflow people can repeat, not just the one video that worked once.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "reddit-four-games",
+      "date": "2026-12-09",
+      "title": "Guess the Subreddit, Aurelia, Embermarket and LUMEN",
+      "contest": "Reddit Game of the Day Hackathon",
+      "technologies": [
+        "Reddit Devvit"
+      ],
+      "status": "awaiting",
+      "summary": "Four daily games were submitted and then played, shared, and discussed every day while judging runs.",
+      "lesson": "A daily game is a daily obligation, and the streak is part of the entry.",
+      "evidenceUrl": "https://devpost.com/software/guess-the-subreddit-tyed07"
+    },
+    {
+      "id": "fearless-board-cloud9",
+      "date": "2026-12-09",
+      "title": "FEARLESS BOARD",
+      "contest": "Cloud9 x JetBrains Hackathon",
+      "technologies": [
+        "JetBrains Junie",
+        "Python"
+      ],
+      "status": "submitted",
+      "summary": "A League of Legends draft board whose model was backtested against a plain baseline before any claim was made.",
+      "lesson": "Publish the baseline next to the model or the number means nothing.",
+      "evidenceUrl": "https://devpost.com/software/fearless-board-zp9cqb"
+    },
+    {
+      "id": "apart-sleepless-accounts",
+      "date": "2026-12-14",
+      "title": "Sleepless Accounts, Ordinary Deployments",
+      "contest": "Apart Rogue AI Sprint",
+      "technologies": [
+        "Machine learning"
+      ],
+      "status": "awaiting",
+      "summary": "An attribution classifier that separated AI agent text from human text, with the evasion limits stated plainly in the report.",
+      "lesson": "Stating exactly how your method breaks is part of the result.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "winter-magic-entries",
+      "date": "2026-12-14",
+      "title": "Three Winter Magic entries",
+      "contest": "Winter image challenge",
+      "technologies": [
+        "AI image generation"
+      ],
+      "status": "lost",
+      "summary": "Three winter images were accepted and live, and none of them placed when the five winners were announced.",
+      "lesson": "In a field of thousands, good is the entry fee, not the edge.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "capcut-christmas-films",
+      "date": "2026-12-15",
+      "title": "The Snow Globe and Perjalanan Satu Keping Salju",
+      "contest": "CapCut Seedance 2.5 4K Christmas Film (Contra)",
+      "technologies": [
+        "CapCut",
+        "Seedance 1.5 Pro"
+      ],
+      "status": "lost",
+      "summary": "Two one take Christmas films were entered, and neither reached the official top ten.",
+      "lesson": "Never submit early with a substitute model when the contest is a showcase for the new one.",
+      "evidenceUrl": "https://contra.com/community/gNJMNnez-the-snow-globe-a-wordless-one-take"
+    },
+    {
+      "id": "bytex-five-entries",
+      "date": "2026-12-15",
+      "title": "Five shortlisted contributions",
+      "contest": "Bytex Open Source Trading Engine Hackathon",
+      "technologies": [
+        ".NET"
+      ],
+      "status": "submitted",
+      "summary": "Five contributions, a run report, an indicator, two strategies, and an exchange test environment, were shortlisted in one open source repo.",
+      "lesson": "Being first with working code beats being loudest in the issue thread.",
+      "evidenceUrl": "https://github.com/BYTEX-TRADE/bytex"
+    },
+    {
+      "id": "toast-to-2026",
+      "date": "2026-12-16",
+      "title": "59 Easy Lens entries",
+      "contest": "Toast to 2026 (Snapchat Easy Lens)",
+      "technologies": [
+        "Snapchat Easy Lens"
+      ],
+      "status": "lost",
+      "summary": "Fifty nine lens effects were submitted and none of the eleven winning spots went to them.",
+      "lesson": "Volume is not a strategy when each entry gets seconds of attention.",
+      "evidenceUrl": "https://www.snapchat.com/lens/876cd7c018c4442b9f9fd1d334a74f05"
+    },
+    {
+      "id": "binance-sweater",
+      "date": "2026-12-17",
+      "title": "Five sweater designs",
+      "contest": "Binance Christmas Sweater",
+      "technologies": [
+        "AI image generation",
+        "Video"
+      ],
+      "status": "awaiting",
+      "summary": "Five original sweater designs were posted as a short atelier video before entries closed.",
+      "lesson": "Check the final frame at full size before posting, not after.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "reactive-entries",
+      "date": "2026-12-18",
+      "title": "Payday Split and StockPilot Reactive Guard",
+      "contest": "Reactive Omni Buildathon",
+      "technologies": [
+        "Reactive Network"
+      ],
+      "status": "lost",
+      "summary": "Two Reactive Network builds were entered and neither won when results were announced.",
+      "lesson": "Two entries in one contest split the same week twice.",
+      "evidenceUrl": "https://dorahacks.io/build/51141"
+    },
+    {
+      "id": "airlock-genhacks",
+      "date": "2026-12-19",
+      "title": "Airlock",
+      "contest": "GenHacks",
+      "technologies": [
+        "MCP"
+      ],
+      "status": "awaiting",
+      "summary": "A tool call firewall for agents with taint tracking, tested against 62 attack cases and benign controls.",
+      "lesson": "Show the attacks that still get through, or judges assume you hid them.",
+      "evidenceUrl": "https://devpost.com/software/airlock-pc26gh"
+    },
+    {
+      "id": "papervault-code-olympics",
+      "date": "2026-12-19",
+      "title": "PaperVault",
+      "contest": "Code Olympics Winter Championship 2026",
+      "technologies": [
+        "Python"
+      ],
+      "status": "awaiting",
+      "summary": "A paper backup tool written in 298 of 300 allowed lines, with 49 passing tests and shard repair.",
+      "lesson": "A hard line limit forces the design to be honest.",
+      "evidenceUrl": "https://github.com/andiPangeranm142/papervault"
+    },
+    {
+      "id": "fareline-stellar",
+      "date": "2026-12-20",
+      "title": "FareLine",
+      "contest": "Stellar Hacks Full Orbit",
+      "technologies": [
+        "Stellar",
+        "Rust"
+      ],
+      "status": "submitted",
+      "summary": "An offline fare pass system where gates accept, settle, refund, and reject without any network connection.",
+      "lesson": "Offline proof on two real phones beats a perfect diagram.",
+      "evidenceUrl": "https://dorahacks.io/build/55670"
+    },
+    {
+      "id": "unjam-codegeist",
+      "date": "2026-12-23",
+      "title": "Unjam",
+      "contest": "Codegeist 2026 (Atlassian Forge)",
+      "technologies": [
+        "Atlassian Forge"
+      ],
+      "status": "awaiting",
+      "summary": "A Forge app for software teams with a closed loop outcome ledger and 224 tests.",
+      "lesson": "Impact is the weakest score when no outside user has touched the product.",
+      "evidenceUrl": "https://devpost.com/software/unjam"
+    },
+    {
+      "id": "smallest-ornament",
+      "date": "2026-12-24",
+      "title": "The Smallest Ornament",
+      "contest": "Binance Wallet Christmas Video Campaign",
+      "technologies": [
+        "CapCut"
+      ],
+      "status": "abandoned",
+      "summary": "A finished Christmas film was deliberately not posted and not submitted.",
+      "lesson": "Walking away from a finished piece is also a decision worth recording.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "sealedbureau-bnb",
+      "date": "2026-12-25",
+      "title": "SealedBureau",
+      "contest": "BNB Chain Privacy Hackathon",
+      "technologies": [
+        "Zama FHE",
+        "Solidity",
+        "BSC testnet"
+      ],
+      "status": "submitted",
+      "summary": "A confidential credit bureau where lenders check borrowing bands on encrypted data without seeing amounts.",
+      "lesson": "Privacy claims need an adversary view that shows exactly what leaks.",
+      "evidenceUrl": "https://sealed-bureau.pages.dev"
+    },
+    {
+      "id": "tauway-bittensor",
+      "date": "2026-12-25",
+      "title": "Tauway",
+      "contest": "Bittensor Global Hackathon",
+      "technologies": [
+        "Bittensor",
+        "Python"
+      ],
+      "status": "submitted",
+      "summary": "A Bittensor developer tool published on PyPI with a live demo and a public test suite.",
+      "lesson": "A package strangers can install is stronger than a demo only you can run.",
+      "evidenceUrl": "https://tauway.pages.dev"
+    },
+    {
+      "id": "quotaguard-fairshare",
+      "date": "2026-12-30",
+      "title": "QuotaGuard FairShare",
+      "contest": "Pharos Gasless Challenge",
+      "technologies": [
+        "Pharos",
+        "Solidity"
+      ],
+      "status": "lost",
+      "summary": "A gas sponsorship policy with a guaranteed floor per sender and a shared surplus, proven live on testnet.",
+      "lesson": "Winners close the money loop and give judges a two minute path with no wallet.",
+      "evidenceUrl": "https://github.com/andiPangeranm142/pharos-quotaguard"
+    },
+    {
+      "id": "still-valid-flyio",
+      "date": "2026-12-30",
+      "title": "Still Valid",
+      "contest": "Fly.io Hack-mas 2026",
+      "technologies": [
+        "Fly.io Sprites",
+        "Box"
+      ],
+      "status": "submitted",
+      "summary": "A personal agent that acts when its owner goes silent, sealing packets into Box with a hash chain manifest.",
+      "lesson": "The honest boundary of a proof is part of the pitch.",
+      "evidenceUrl": "https://github.com/andiPangeranm142/still-valid"
+    }
+  ]
+}
