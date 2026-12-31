@@ -1501,3 +1501,20 @@ html { scroll-behavior: auto; }
   .view, .reveal, .reveal.in-view, #hero-headline { animation: none; transition: none; }
   .reveal { opacity: 1; }
 }
+
+/* Alana desktop fixes: About links and sealed capsule display */
+.about-links { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.about-links a {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-height: 44px; padding: 10px 14px; border: 1px solid var(--line);
+  border-radius: 10px; color: var(--ink); font-weight: 650; text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.about-links a:hover, .about-links a:focus-visible { border-color: var(--cyan); background: rgba(41, 181, 232, 0.07); }
+.capsule-sealed-text {
+  font-size: 1.5rem; letter-spacing: 0.35em; margin: 0 0 18px; color: #9fd8ef;
+  user-select: none;
+}
+.capsule-seal-note { margin: 0 0 16px; font-size: 0.85rem; color: #b9cfdd; max-width: 46ch; }
+.capsule-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.capsule-actions .button { min-height: 44px; }

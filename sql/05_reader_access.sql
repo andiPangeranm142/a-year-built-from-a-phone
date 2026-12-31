@@ -130,8 +130,7 @@ REVOKE SELECT ON TABLE CAPSULE_2027 FROM ROLE ARCHIVE_READER;
 -- Allowlisted query 5: contest results, repeat attempts first.
 --   SELECT contest, events, won, lost, still_open, abandoned
 --   FROM YEAR_FROM_A_PHONE.ARCHIVE.V_CONTEST_RESULTS
---   ORDER BY events DESC, contest
---   LIMIT 12;
+--   ORDER BY events DESC, contest;
 
 -- Allowlisted query 6: shipping pace, one row.
 --   SELECT dated_entries, span_days, entries_per_week, median_gap_days,

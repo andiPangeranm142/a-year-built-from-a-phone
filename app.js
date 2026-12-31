@@ -792,12 +792,13 @@ function snapshotAnswer(questionId) {
       const contests = aggregateByContest(state.events);
       const repeats = contests.filter((c) => c.total > 1);
       return {
-        rows: contests.slice(0, 12).map((c) => ({
+        rows: contests.map((c) => ({
           contest: c.contest, total: c.total, won: c.byStatus.won,
           lost: c.byStatus.lost, stillOpen: c.stillOpen,
+          abandoned: c.byStatus.abandoned,
         })),
         insight: repeats.length
-          ? `Only ${repeats.length} contests got a second attempt from me. I spread the year wide instead of going deep in one place.`
+          ? `All ${contests.length} contests are listed and the entries add up to ${summary.total}. Only ${repeats.length} contests got a second attempt from me. I spread the year wide instead of going deep in one place.`
           : "No contest got a second attempt. I spread the year wide instead of going deep in one place.",
       };
     }
@@ -843,16 +844,18 @@ function liveAnswer(questionId, rows) {
     case "lessons": {
       const r = rows[0] || {};
       const total = r.events_with_lessons || 0;
-      return [...LESSON_THEMES.map((t) => t.id), "other"].map((id) => ({
-        theme: id === "other" ? "Other" : LESSON_THEMES.find((t) => t.id === id).label,
-        count: r[id],
-        share: total ? `${Math.round((r[id] / total) * 100)}%` : "",
-      }));
+      return [...LESSON_THEMES.map((t) => t.id), "other"]
+        .map((id) => ({
+          theme: id === "other" ? "Other" : LESSON_THEMES.find((t) => t.id === id).label,
+          count: r[id],
+          share: total ? `${Math.round((r[id] / total) * 100)}%` : "",
+        }))
+        .sort((a, b) => b.count - a.count || a.theme.localeCompare(b.theme));
     }
     case "contests":
       return rows.map((r) => ({
         contest: r.contest, total: r.events, won: r.won, lost: r.lost,
-        stillOpen: r.still_open,
+        stillOpen: r.still_open, abandoned: r.abandoned,
       }));
     default:
       return [];
@@ -1051,7 +1054,7 @@ function readCapsule() {
   }
 }
 
-function renderSavedCapsule() {
+function renderSavedCapsule(revealed = false) {
   const wrap = $("#capsule-saved");
   const capsule = readCapsule();
   if (!capsule) {
@@ -1068,18 +1071,29 @@ function renderSavedCapsule() {
     days === 1 ? "Opens tomorrow" :
     days === 0 ? "Today is the opening day" :
     "The opening date has passed. Read it and check what happened.";
+  const themeLabel = capsule.theme
+    ? (LESSON_THEMES.find((t) => t.id === capsule.theme)?.label ||
+       capsule.theme.charAt(0).toUpperCase() + capsule.theme.slice(1))
+    : "";
   wrap.innerHTML = `
     <div class="capsule-card">
       <p class="kicker">Sealed capsule</p>
-      <blockquote>${escapeHtml(capsule.intention)}</blockquote>
+      ${revealed
+        ? `<blockquote>${escapeHtml(capsule.intention)}</blockquote>`
+        : `<p class="capsule-sealed-text" aria-label="Intention hidden until you reveal it on this device">●●●●●●●●●●●●</p>`}
       <div class="capsule-meta">
         ${capsule.name ? `<span>For <strong>${escapeHtml(capsule.name)}</strong></span>` : ""}
-        ${capsule.theme ? `<span>Theme <strong>${escapeHtml(capsule.theme)}</strong></span>` : ""}
+        ${themeLabel ? `<span>Theme <strong>${escapeHtml(themeLabel)}</strong></span>` : ""}
         <span>Opens <strong>${dateLabel(capsule.openDate)}</strong></span>
         ${countdown ? `<span>${countdown}</span>` : ""}
       </div>
-      <button class="button button-quiet" type="button" id="capsule-delete">Delete this capsule</button>
+      <p class="capsule-seal-note">Hidden on this screen only. This is a local display seal, not server encryption, and the text stays in this browser.</p>
+      <div class="capsule-actions">
+        <button class="button button-quiet" type="button" id="capsule-reveal" aria-expanded="${revealed}">${revealed ? "Hide it again" : "Reveal on this device"}</button>
+        <button class="button button-quiet" type="button" id="capsule-delete">Delete this capsule</button>
+      </div>
     </div>`;
+  $("#capsule-reveal").addEventListener("click", () => renderSavedCapsule(!revealed));
   $("#capsule-delete").addEventListener("click", () => {
     try {
       window.localStorage.removeItem(CAPSULE_KEY);
