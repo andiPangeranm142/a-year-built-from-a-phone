@@ -84,7 +84,7 @@ at the end of each file before moving on.
    In the verified run the summary read 31 total, 1 won, 7 lost, 22 still
    open, 1 abandoned, 16 with evidence in the first load, span 78 days,
    decided win rate 0.125. A later audit gained nine public evidence links,
-   and the `MERGE` resync in `02_load.sql` section 4 was run on
+   and the resync was run on
    31 December 2026. The live summary then verified 31 total, 1 won, 7 lost,
    22 still open, 1 abandoned, 25 with evidence, span 78 days, and decided
    win rate 0.125; six entries have no public link. The taxonomy read

@@ -1,7 +1,7 @@
 <!--
 INTERNAL DRAFT, NOT POSTED. Before publishing:
-1. Demo link is live and verified. Replace [REPO URL] once the repository exists and verify it in a private window.
-2. Snowflake section updated with the verified warehouse run and the live explorer, both verified 31 December 2026. Still open: one screenshot of the analytical views in Snowsight.
+1. Demo and repository links are live and verified 31 December 2026.
+2. Snowflake section updated with the verified warehouse run and the live explorer, both verified 31 December 2026.
 3. Closed topics stay generic in public copy: the wearables win and the winter image loss are kept for honesty under generic contest labels, with no closed platform named anywhere public.
 4. Refresh statuses that changed after 31 December 2026, then regenerate data/events.json, data/events.csv, and the snapshot numbers quoted below.
 5. Publish with the official Build Your 2026 Archive template and the required tag: newyearchallenge.
@@ -61,7 +61,7 @@ Three things to try:
 
 ## Code
 
-Repository: [REPO URL]
+Repository: https://github.com/andiPangeranm142/a-year-built-from-a-phone
 
 The site is static. No build step, no framework. Filtering, aggregation,
 export, and capsule validation live in one plain module with Node tests, and
@@ -92,7 +92,7 @@ an evidence link in that load, and a decided win rate of 0.125 that I am
 keeping in the post because it is the year I actually had. A later audit
 found nine more public evidence links, so the dataset now carries 25 of 31,
 with the remaining six labelled as having no public link. I then resynced
-the live warehouse table with `MERGE`, and `V_ARCHIVE_SUMMARY` verified the
+the live warehouse table, and `V_ARCHIVE_SUMMARY` verified the
 same year at 25 with evidence: 31 total, 1 won, 7 lost, 22 still open,
 1 abandoned, span 78 days, decided win rate 0.125. The sealed capsule clone
 still holds the first load at 16 evidence links. That nine-link gap is

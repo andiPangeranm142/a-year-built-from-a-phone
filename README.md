@@ -49,7 +49,7 @@ against GitHub that day; only two of them predate November. Statuses are a
 snapshot from 31 December 2026: 1 won, 7 lost, 1 abandoned, 11 awaiting a
 result, and 11 submitted. Twenty-five of the 31 entries carry a public
 evidence link; the other six have no public link and are labelled as such in
-the interface. The live warehouse table was resynced with `MERGE` on
+the interface. The live warehouse table was resynced on
 31 December 2026 and verified at 25 of 31 with evidence. The sealed capsule
 clone deliberately keeps the earlier 16-link snapshot, so the nine-link gap
 is recorded evidence drift, not a pending correction. Win rates are computed
@@ -151,7 +151,7 @@ account identifier and every credential stay out of this repository.
   1 won, 1 abandoned, 16 with an evidence link in the first load, decided
   win rate 0.125. Unknown statuses, duplicate ids, empty technologies, and
   out of year rows all returned zero. A later audit found nine more public
-  evidence links. The live table was then resynced with `MERGE` on
+  evidence links. The live table was then resynced on
   31 December 2026, and `V_ARCHIVE_SUMMARY` verified 31 total, 1 won, 7 lost,
   22 still open, 1 abandoned, 25 with evidence, span 78 days, and decided
   win rate 0.125. Six entries still have no public link.
