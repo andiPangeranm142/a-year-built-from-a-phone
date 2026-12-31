@@ -85,6 +85,8 @@ function applyRoute({ focusHeading = false } = {}) {
     if (link.dataset.route === route) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  requestAnimationFrame(moveNavIndicator);
+  armReveals($(`#view-${route}`));
   if (focusHeading) {
     const heading = $(`#view-${route} h1, #view-${route} h2`);
     heading?.focus({ preventScroll: true });
@@ -93,6 +95,47 @@ function applyRoute({ focusHeading = false } = {}) {
 }
 
 window.addEventListener("hashchange", () => applyRoute({ focusHeading: true }));
+
+/* Sliding nav indicator: one pill glides to the active route. */
+function moveNavIndicator() {
+  const nav = document.querySelector(".main-nav");
+  const active = nav?.querySelector('a[aria-current="page"]');
+  const pill = nav?.querySelector(".nav-indicator");
+  if (!nav || !active || !pill) return;
+  pill.style.width = `${active.offsetWidth}px`;
+  pill.style.transform = `translateX(${active.offsetLeft}px)`;
+  pill.classList.add("ready");
+}
+window.addEventListener("resize", moveNavIndicator);
+
+/* Compact header once the reader is moving through the ledger. */
+const topbar = document.querySelector(".topbar");
+let ticking = false;
+window.addEventListener("scroll", () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    topbar?.classList.toggle("compact", window.scrollY > 90);
+    ticking = false;
+  });
+}, { passive: true });
+
+/* Reveal choreography: panels rise once when they enter the viewport.
+   Reduced motion and no-JS readers simply see everything in place. */
+const revealObserver = "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ? new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" })
+  : null;
+function armReveals(root = document) {
+  if (!revealObserver) return;
+  for (const el of root.querySelectorAll(".reveal:not(.in-view)")) revealObserver.observe(el);
+}
 
 /* ---------------- Loading states ---------------- */
 
@@ -172,6 +215,7 @@ function renderHero() {
   for (const dd of els.heroStats.querySelectorAll("dd[data-count]")) {
     countUp(dd, Number(dd.dataset.count));
   }
+  renderHeroRail();
   const snapshot = state.meta.snapshotLabel ? `${state.meta.snapshotLabel}. ` : "";
   els.sourceLine.textContent = `${snapshot}${state.source.label}`;
   els.aboutSource.textContent =
@@ -179,6 +223,32 @@ function renderHero() {
     "The warehouse behind it was loaded and verified in Snowflake on 31 December 2026, and the Snowflake explorer on this page answers live from it, with this snapshot kept as a labelled fallback.";
   els.footer.textContent =
     `${state.meta.title} · ${state.meta.owner} · ${state.meta.snapshotLabel || "Glacier Ledger"}`;
+}
+
+/* The 78 days as one rail of ticks in the hero. Quiet days stay faint,
+   entry days light up in their result colour, so the sprint shape is
+   visible before a single word is read. */
+function renderHeroRail() {
+  const rail = $("#hero-rail");
+  if (!rail || state.events.length === 0) return;
+  const dated = state.events.filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date));
+  if (dated.length === 0) return;
+  const start = dated.reduce((a, e) => (e.date < a ? e.date : a), dated[0].date);
+  const end = dated.reduce((a, e) => (e.date > a ? e.date : a), dated[0].date);
+  const days = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
+  const byDay = new Map();
+  for (const e of dated) {
+    const offset = Math.round((Date.parse(e.date) - Date.parse(start)) / 86400000);
+    if (!byDay.has(offset)) byDay.set(offset, e.status);
+  }
+  let ticks = "";
+  for (let i = 0; i < days; i += 1) {
+    const status = byDay.get(i);
+    ticks += status
+      ? `<span class="rail-tick lit" style="--tick:${STATUS_FILL[status]};--i:${i}"></span>`
+      : `<span class="rail-tick" style="--i:${i}"></span>`;
+  }
+  rail.innerHTML = `<span class="hero-rail-label">${dateLabel(start)}</span><span class="hero-rail-ticks">${ticks}</span><span class="hero-rail-label">${dateLabel(end)}</span>`;
 }
 
 function fillFilterOptions() {
@@ -462,7 +532,7 @@ function timeRailFigure(pace) {
     `. Longest silence ${pace.longestGap.days} days, ${dateLabel(pace.longestGap.from)} to ${dateLabel(pace.longestGap.to)}. ` +
     `Densest week ${pace.busiestWindow.count} entries, ${dateLabel(pace.busiestWindow.start)} to ${dateLabel(pace.busiestWindow.end)}.`;
   return `
-    <figure class="panel panel-wide time-rail" data-picture aria-label="Time rail of the year. ${escapeHtml(summary)}">
+    <figure class="panel panel-wide time-rail reveal" data-picture aria-label="Time rail of the year. ${escapeHtml(summary)}">
       <h3>78 days on one rail</h3>
       <p class="panel-note">Every entry, placed by date on its result lane. Select any point to open that entry.</p>
       <div class="rail-annotations" aria-hidden="true">
@@ -496,22 +566,22 @@ function renderPatterns() {
   const evidence = evidenceCoverage(state.events);
   const insights = `
     <div class="insight-row insight-row-4">
-      <div class="insight">
+      <div class="insight reveal">
         <p class="insight-label">Busiest month</p>
         <p class="insight-value">${summary.busiestMonth ? summary.busiestMonth.label : "None yet"}</p>
         <p class="insight-note">${summary.busiestMonth ? `${summary.busiestMonth.total} of the ${summary.total} entries landed in that one month.` : "Add entries to see the busiest month."}</p>
       </div>
-      <div class="insight coral">
+      <div class="insight coral reveal">
         <p class="insight-label">Decided results</p>
         <p class="insight-value">${winPct === null ? "Undecided" : `${winPct}% won`}</p>
         <p class="insight-note">${summary.won} won, ${summary.lost} lost, out of ${summary.decided} decided. Entries still open do not count as losses.</p>
       </div>
-      <div class="insight amber">
+      <div class="insight amber reveal">
         <p class="insight-label">Still unresolved</p>
         <p class="insight-value">${summary.submitted + summary.awaiting} entries</p>
         <p class="insight-note">${summary.awaiting} awaiting a result, ${summary.submitted} submitted. Most of this year is still undecided.</p>
       </div>
-      <div class="insight">
+      <div class="insight reveal">
         <p class="insight-label">Shipping pace</p>
         <p class="insight-value">${pace ? `${pace.entriesPerWeek.toFixed(1)} a week` : "No pace yet"}</p>
         <p class="insight-note">${pace ? `Median gap of ${pace.medianGapDays} day between entries, after a ${pace.longestGap.days} day silence at the start.` : "Add dated entries to measure the pace."}</p>
@@ -553,28 +623,29 @@ function renderPatterns() {
     ${insights}
     <div class="patterns-grid">
       ${timeRailFigure(pace)}
-      <div class="panel panel-wide">
+      <div class="panel panel-wide reveal">
         <h3>The rhythm of the year</h3>
         <p class="panel-note">Entries per month for all of 2026, stacked by result. January to September sit at zero. The year had not started yet.</p>
         ${rhythmChart(months)}
         <div class="chart-legend">${legend}</div>
       </div>
-      <div class="panel">
+      <div class="panel reveal">
         <h3>Results so far</h3>
         <p class="panel-note">Each entry keeps the status it earned, including the ones still waiting.</p>
         ${barRows(statusRows)}
       </div>
-      <div class="panel">
+      <div class="panel reveal">
         <h3>Technologies I kept reaching for</h3>
         <p class="panel-note">${topTech ? `${escapeHtml(topTech.technology)} appears most, in ${topTech.total} entries. ` : ""}An entry counts once per technology it used, so these totals run past the entry count.</p>
         ${barRows(techRows)}
       </div>
-      <div class="panel">
+      <div class="panel reveal">
         <h3>What the lessons kept saying</h3>
         <p class="panel-note">Keyword themes across all ${taxonomy.eventsWithLessons} lessons, counted the same way in the warehouse. One lesson can carry two themes, so the bars add up past ${taxonomy.eventsWithLessons}. ${evidence.withEvidence} of ${evidence.total} entries have a public evidence link.</p>
         ${barRows(taxonomyRows)}
       </div>
     </div>`;
+  armReveals(els.patterns);
   for (const point of els.patterns.querySelectorAll(".rail-point")) {
     point.addEventListener("click", () => openEvent(point.dataset.eventId));
   }
@@ -611,7 +682,7 @@ function highlightSql(sql) {
       if (comment) return `<span class="cm">${comment}</span>`;
       return `<span class="str">${str}</span>`;
     },
-  ).replace(SQL_KEYWORDS, (match, _group, offset, whole) => {
+  ).replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>').replace(SQL_KEYWORDS, (match, _group, offset, whole) => {
     // Skip keyword styling inside comment and string spans already inserted.
     const before = whole.slice(0, offset);
     const openSpans = (before.match(/<span class="(?:cm|str)">/g) || []).length;
@@ -810,15 +881,15 @@ function renderSnowflake() {
 
   els.snowflake.innerHTML = `
     <div class="pipeline" aria-label="How the archive reaches the warehouse">
-      <div class="pipeline-step"><span class="step-no">1</span><p><strong>Load the file.</strong> COPY INTO lands events.csv in ARCHIVE_EVENTS_RAW. INSERT SELECT then transforms it into ARCHIVE_EVENTS.</p></div>
-      <div class="pipeline-step"><span class="step-no">2</span><p><strong>One row per entry.</strong> Technologies sit in an ARRAY column on that row.</p></div>
-      <div class="pipeline-step"><span class="step-no">3</span><p><strong>Query the views.</strong> Eight views answer the questions. The reader role can see the views and nothing else.</p></div>
+      <div class="pipeline-step reveal"><span class="step-no">1</span><p><strong>Load the file.</strong> COPY INTO lands events.csv in ARCHIVE_EVENTS_RAW. INSERT SELECT then transforms it into ARCHIVE_EVENTS.</p></div>
+      <div class="pipeline-step reveal"><span class="step-no">2</span><p><strong>One row per entry.</strong> Technologies sit in an ARRAY column on that row.</p></div>
+      <div class="pipeline-step reveal"><span class="step-no">3</span><p><strong>Query the views.</strong> Eight views answer the questions. The reader role can see the views and nothing else.</p></div>
     </div>
     <p class="panel-note warehouse-proof">Loaded and verified in Snowflake on 31 December 2026: 31 rows, 14 October to 30 December, eight views answering, and the reader role refused access to the base tables. The first load held 16 evidence links and was sealed in a zero-copy clone. A later audit found nine more links, the live table was resynced, and the warehouse summary verified 25 of 31 with evidence, with six entries still carrying no public link. The clone deliberately keeps 16, so the nine-link evidence drift stays visible while row drift remains zero. This page asks the live warehouse for each answer, verified working on 31 December 2026, and falls back to the committed snapshot only when the warehouse does not answer. The badge on each result says which source replied.</p>
 
     <div class="question-tabs" role="tablist" aria-label="Warehouse questions">${tabs}</div>
 
-    <article class="panel query-card" id="question-panel" role="tabpanel" aria-labelledby="qtab-${question.id}">
+    <article class="panel query-card reveal" id="question-panel" role="tabpanel" aria-labelledby="qtab-${question.id}">
       <div class="query-head">
         <span class="query-tag">${question.view}</span>
         ${sourceBadge}
@@ -837,12 +908,13 @@ function renderSnowflake() {
       </div>
     </article>
 
-    <details class="panel capsule-sql">
+    <details class="panel capsule-sql reveal">
       <summary>Sealing 2026: the zero-copy clone and the 2027 capsule table</summary>
       <p class="panel-note">The zero-copy clone was created in Snowflake on 31 December 2026 and holds the ${state.events.length} entries of 2026 as first sealed, with 16 evidence links. The live table was later resynced to 25 of 31 with evidence, so row drift is zero and the nine-link evidence drift is deliberate, at no extra storage until the two sides diverge further. The capsule table beside it is open and still empty, ready to hold 2027 intentions in the same theme vocabulary as the lesson taxonomy, so next year the same questions compare what 2026 taught against what 2027 intended. The visitor capsule on the Capsule page is stored locally in your browser.</p>
       <pre class="sql-block" tabindex="0" aria-label="SQL for the capsule clone and the 2027 intentions table"><code>${highlightSql(SQL_CAPSULE)}</code></pre>
     </details>`;
 
+  armReveals(els.snowflake);
   for (const tab of els.snowflake.querySelectorAll(".question-tab")) {
     tab.addEventListener("click", () => selectQuestion(tab.dataset.question, { focus: false }));
     tab.addEventListener("keydown", (e) => {
@@ -1134,7 +1206,7 @@ function initCrystals() {
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     width = rect.width;
     height = rect.height;
     canvas.width = Math.round(width * dpr);
@@ -1197,6 +1269,9 @@ function initCrystals() {
     { threshold: 0.05 },
   );
   observer.observe(canvas);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && running) { running = false; cancelAnimationFrame(raf); }
+  });
 }
 
 initCrystals();

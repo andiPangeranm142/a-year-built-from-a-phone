@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>A Year Built From a Phone</title>
   <meta name="description" content="A personal archive of a year that started in October: 31 entries in 78 calendar days, built with only an iPhone 15, wins, losses, and the most expensive lessons kept.">
   <meta name="theme-color" content="#EEF3F6">
@@ -24,7 +24,7 @@
         <span class="brand-sub">Glacier Ledger, 2026</span>
       </span>
     </a>
-    <nav class="main-nav" aria-label="Archive sections">
+    <nav class="main-nav" aria-label="Archive sections"><span class="nav-indicator" aria-hidden="true"></span>
       <a href="#archive" data-route="archive">Archive</a>
       <a href="#patterns" data-route="patterns">Patterns</a>
       <a href="#snowflake" data-route="snowflake">Snowflake</a>
@@ -52,6 +52,7 @@
             <polygon points="96,60 118,73 118,99 96,112 74,99 74,73" opacity="0.14"/>
           </g>
         </svg>
+        <span class="hero-ghost" aria-hidden="true">78</span>
         <div class="hero-copy">
           <p class="kicker">DEV New Year Challenge · Best Use of Snowflake</p>
           <h1 id="archive-heading" tabindex="-1">The year started<br>in October.</h1>
@@ -64,6 +65,7 @@
             <a class="button button-primary" href="#snowflake">Ask the warehouse</a>
             <button class="button button-quiet" type="button" id="hero-losses">Read the losses first</button>
           </div>
+          <div class="hero-rail" id="hero-rail" aria-hidden="true"></div>
           <p class="source-line" id="source-line">Loading the archive snapshot.</p>
           <dl class="hero-stats" id="hero-stats" aria-label="Archive totals"></dl>
         </div>
