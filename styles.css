@@ -531,6 +531,14 @@ input:hover, select:hover, textarea:hover { border-color: var(--ink-faint); }
   transform: translate(-50%, -50%);
   box-shadow: 0 0 0 1px rgba(14, 26, 36, 0.18);
 }
+/* 44px touch target around the small visual point. December points sit a
+   few pixels apart, so the click handler picks the nearest point in the
+   lane instead of whichever hit area happens to be on top. */
+.rail-point::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 44px; height: 44px; transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
 .rail-point:hover { transform: translate(-50%, -50%) scale(1.35); }
 .rail-point:focus-visible { outline: 3px solid var(--cyan-deep); outline-offset: 2px; z-index: 2; }
 .rail-axis {

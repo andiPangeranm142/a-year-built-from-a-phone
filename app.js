@@ -647,7 +647,27 @@ function renderPatterns() {
     </div>`;
   armReveals(els.patterns);
   for (const point of els.patterns.querySelectorAll(".rail-point")) {
-    point.addEventListener("click", () => openEvent(point.dataset.eventId));
+    point.addEventListener("click", (event) => {
+      // Keyboard activation has no coordinates: open the focused point.
+      if (event.detail === 0) {
+        openEvent(point.dataset.eventId);
+        return;
+      }
+      // Hit areas are 44px and December points sit a few pixels apart, so
+      // resolve the tap to the nearest point centre in the same lane.
+      const track = point.closest(".rail-track");
+      let nearest = point;
+      let nearestDistance = Infinity;
+      for (const candidate of track.querySelectorAll(".rail-point")) {
+        const rect = candidate.getBoundingClientRect();
+        const distance = Math.abs(event.clientX - (rect.left + rect.width / 2));
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = candidate;
+        }
+      }
+      openEvent(nearest.dataset.eventId);
+    });
   }
 }
 
